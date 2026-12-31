@@ -12,7 +12,7 @@ module.exports = {
   APP_TAGLINE: 'Paper Investing & AI Agent Trading Sandbox',
   API_VERSION: '1.0.0',
   PORT: Number(process.env.PORT || 3000),
-  HOST: process.env.HOST || '127.0.0.1',
+  HOST: process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1'),
   ROOT_DIR,
   PUBLIC_DIR: path.join(ROOT_DIR, 'public'),
   DATA_DIR,
