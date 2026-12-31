@@ -1,0 +1,518 @@
+'use strict';
+
+const { USD_INR_RATE } = require('../config');
+
+const INDICES = [
+  { symbol: 'NIFTY50', name: 'NIFTY 50', exchange: 'NSE', price: 24385.5, prevClose: 24258.2, volatility: 0.0018, color: '#00B386' },
+  { symbol: 'SENSEX', name: 'SENSEX', exchange: 'BSE', price: 80142.8, prevClose: 79784.1, volatility: 0.0017, color: '#0EA5E9' },
+  { symbol: 'BANKNIFTY', name: 'BANK NIFTY', exchange: 'NSE', price: 52190.25, prevClose: 51962.6, volatility: 0.0022, color: '#6366F1' },
+  { symbol: 'FINNIFTY', name: 'FIN NIFTY', exchange: 'NSE', price: 24012.75, prevClose: 23940.1, volatility: 0.002, color: '#F59E0B' },
+  { symbol: 'MIDCAP100', name: 'NIFTY MIDCAP 100', exchange: 'NSE', price: 56420.4, prevClose: 56084.9, volatility: 0.0025, color: '#8B5CF6' },
+];
+
+const STOCKS = [
+  { symbol: 'RELIANCE', name: 'Reliance Industries Ltd', sector: 'Energy', cap: 'Large Cap', price: 1294.6, prevClose: 1278.4, pe: 25.8, pb: 2.1, roe: 9.2, divYield: 0.39, marketCapCr: 1752000, eps: 50.18, debtEquity: 0.41, isin: 'INE002A01018', tags: ['NIFTY50', 'MOST_BOUGHT'], color: '#0EA5E9' },
+  { symbol: 'TCS', name: 'Tata Consultancy Services', sector: 'IT', cap: 'Large Cap', price: 4168.3, prevClose: 4122.1, pe: 31.4, pb: 15.8, roe: 51.6, divYield: 1.42, marketCapCr: 1508000, eps: 132.75, debtEquity: 0.09, isin: 'INE467B01029', tags: ['NIFTY50', 'MOST_BOUGHT'], color: '#2563EB' },
+  { symbol: 'HDFCBANK', name: 'HDFC Bank Ltd', sector: 'Banking', cap: 'Large Cap', price: 1762.8, prevClose: 1748.0, pe: 19.6, pb: 2.8, roe: 16.4, divYield: 1.11, marketCapCr: 1346000, eps: 89.94, debtEquity: 0.0, isin: 'INE040A01034', tags: ['NIFTY50', 'MOST_BOUGHT'], color: '#1D4ED8' },
+  { symbol: 'INFY', name: 'Infosys Ltd', sector: 'IT', cap: 'Large Cap', price: 1894.5, prevClose: 1861.2, pe: 28.9, pb: 8.6, roe: 31.4, divYield: 2.15, marketCapCr: 786500, eps: 65.55, debtEquity: 0.1, isin: 'INE009A01021', tags: ['NIFTY50', 'MOST_BOUGHT'], color: '#0284C7' },
+  { symbol: 'ICICIBANK', name: 'ICICI Bank Ltd', sector: 'Banking', cap: 'Large Cap', price: 1318.4, prevClose: 1296.5, pe: 18.9, pb: 3.4, roe: 18.7, divYield: 0.76, marketCapCr: 929400, eps: 69.75, debtEquity: 0.0, isin: 'INE090A01021', tags: ['NIFTY50'], color: '#EA580C' },
+  { symbol: 'BHARTIARTL', name: 'Bharti Airtel Ltd', sector: 'Telecom', cap: 'Large Cap', price: 1642.2, prevClose: 1618.7, pe: 58.2, pb: 10.1, roe: 16.2, divYield: 0.49, marketCapCr: 984200, eps: 28.22, debtEquity: 2.18, isin: 'INE397D01024', tags: ['NIFTY50'], color: '#DC2626' },
+  { symbol: 'SBIN', name: 'State Bank of India', sector: 'Banking', cap: 'Large Cap', price: 842.75, prevClose: 830.1, pe: 10.6, pb: 1.8, roe: 19.4, divYield: 1.63, marketCapCr: 752100, eps: 79.51, debtEquity: 0.0, isin: 'INE062A01020', tags: ['NIFTY50', 'MOST_BOUGHT'], color: '#1E40AF' },
+  { symbol: 'LT', name: 'Larsen & Toubro Ltd', sector: 'Infrastructure', cap: 'Large Cap', price: 3685.4, prevClose: 3648.9, pe: 36.1, pb: 5.5, roe: 15.8, divYield: 0.76, marketCapCr: 506700, eps: 102.09, debtEquity: 1.32, isin: 'INE018A01030', tags: ['NIFTY50'], color: '#0F766E' },
+  { symbol: 'ITC', name: 'ITC Ltd', sector: 'FMCG', cap: 'Large Cap', price: 478.6, prevClose: 472.2, pe: 28.7, pb: 8.1, roe: 28.4, divYield: 2.88, marketCapCr: 598400, eps: 16.68, debtEquity: 0.0, isin: 'INE154A01025', tags: ['NIFTY50', 'MOST_BOUGHT'], color: '#059669' },
+  { symbol: 'KOTAKBANK', name: 'Kotak Mahindra Bank', sector: 'Banking', cap: 'Large Cap', price: 1814.3, prevClose: 1829.8, pe: 20.1, pb: 2.7, roe: 14.1, divYield: 0.11, marketCapCr: 360600, eps: 90.26, debtEquity: 0.0, isin: 'INE237A01028', tags: ['NIFTY50'], color: '#B91C1C' },
+  { symbol: 'AXISBANK', name: 'Axis Bank Ltd', sector: 'Banking', cap: 'Large Cap', price: 1168.9, prevClose: 1179.4, pe: 13.8, pb: 2.2, roe: 17.1, divYield: 0.09, marketCapCr: 361800, eps: 84.7, debtEquity: 0.0, isin: 'INE238A01034', tags: ['NIFTY50'], color: '#9D174D' },
+  { symbol: 'HINDUNILVR', name: 'Hindustan Unilever Ltd', sector: 'FMCG', cap: 'Large Cap', price: 2448.1, prevClose: 2470.5, pe: 55.6, pb: 11.2, roe: 20.3, divYield: 1.72, marketCapCr: 575200, eps: 44.03, debtEquity: 0.03, isin: 'INE030A01027', tags: ['NIFTY50'], color: '#4F46E5' },
+  { symbol: 'MARUTI', name: 'Maruti Suzuki India Ltd', sector: 'Auto', cap: 'Large Cap', price: 11420.5, prevClose: 11264.0, pe: 24.5, pb: 4.1, roe: 17.4, divYield: 1.09, marketCapCr: 359100, eps: 466.14, debtEquity: 0.0, isin: 'INE585B01010', tags: ['NIFTY50'], color: '#0369A1' },
+  { symbol: 'TATAMOTORS', name: 'Tata Motors Ltd', sector: 'Auto', cap: 'Large Cap', price: 814.3, prevClose: 832.8, pe: 9.8, pb: 3.1, roe: 34.2, divYield: 0.74, marketCapCr: 299700, eps: 83.09, debtEquity: 1.15, isin: 'INE155A01022', tags: ['NIFTY50', 'MOST_BOUGHT'], color: '#1D4ED8' },
+  { symbol: 'SUNPHARMA', name: 'Sun Pharmaceutical Ind.', sector: 'Pharma', cap: 'Large Cap', price: 1852.4, prevClose: 1824.0, pe: 40.8, pb: 6.7, roe: 16.9, divYield: 0.73, marketCapCr: 444500, eps: 45.4, debtEquity: 0.05, isin: 'INE044A01036', tags: ['NIFTY50'], color: '#D97706' },
+  { symbol: 'TITAN', name: 'Titan Company Ltd', sector: 'Consumer', cap: 'Large Cap', price: 3412.6, prevClose: 3448.2, pe: 86.2, pb: 28.4, roe: 34.6, divYield: 0.32, marketCapCr: 302900, eps: 39.59, debtEquity: 0.91, isin: 'INE280A01028', tags: ['NIFTY50'], color: '#0D9488' },
+  { symbol: 'BAJFINANCE', name: 'Bajaj Finance Ltd', sector: 'Finance', cap: 'Large Cap', price: 7142.0, prevClose: 7025.4, pe: 28.4, pb: 5.5, roe: 21.5, divYield: 0.5, marketCapCr: 442100, eps: 251.48, debtEquity: 3.82, isin: 'INE296A01024', tags: ['NIFTY50'], color: '#2563EB' },
+  { symbol: 'WIPRO', name: 'Wipro Ltd', sector: 'IT', cap: 'Large Cap', price: 562.4, prevClose: 554.1, pe: 24.9, pb: 3.8, roe: 15.6, divYield: 0.18, marketCapCr: 294100, eps: 22.59, debtEquity: 0.21, isin: 'INE075A01022', tags: ['NIFTY50'], color: '#7C3AED' },
+  { symbol: 'NTPC', name: 'NTPC Ltd', sector: 'Power', cap: 'Large Cap', price: 368.9, prevClose: 362.4, pe: 16.4, pb: 2.1, roe: 13.4, divYield: 2.17, marketCapCr: 357700, eps: 22.49, debtEquity: 1.48, isin: 'INE733E01010', tags: ['NIFTY50'], color: '#0891B2' },
+  { symbol: 'ZOMATO', name: 'Zomato Ltd', sector: 'Consumer Tech', cap: 'Large Cap', price: 278.45, prevClose: 268.2, pe: 295.0, pb: 11.4, roe: 4.1, divYield: 0.0, marketCapCr: 245900, eps: 0.94, debtEquity: 0.04, isin: 'INE758T01015', tags: ['MOST_BOUGHT', 'HIGH_GROWTH'], color: '#E11D48' },
+  { symbol: 'TRENT', name: 'Trent Ltd', sector: 'Retail', cap: 'Large Cap', price: 6890.2, prevClose: 6710.5, pe: 142.0, pb: 52.1, roe: 39.2, divYield: 0.05, marketCapCr: 244900, eps: 48.52, debtEquity: 0.44, isin: 'INE849A01020', tags: ['NIFTY50', 'HIGH_GROWTH'], color: '#0F172A' },
+  { symbol: 'HAL', name: 'Hindustan Aeronautics Ltd', sector: 'Defence', cap: 'Large Cap', price: 4295.8, prevClose: 4215.0, pe: 34.9, pb: 9.4, roe: 28.9, divYield: 0.81, marketCapCr: 287300, eps: 123.09, debtEquity: 0.0, isin: 'INE066F01020', tags: ['HIGH_GROWTH'], color: '#047857' },
+  { symbol: 'DMART', name: 'Avenue Supermarts Ltd', sector: 'Retail', cap: 'Large Cap', price: 3824.5, prevClose: 3892.0, pe: 89.2, pb: 12.6, roe: 14.5, divYield: 0.0, marketCapCr: 248900, eps: 42.88, debtEquity: 0.03, isin: 'INE192R01011', tags: [], color: '#16A34A' },
+  { symbol: 'KPITTECH', name: 'KPIT Technologies Ltd', sector: 'IT', cap: 'Mid Cap', price: 1482.6, prevClose: 1438.9, pe: 54.2, pb: 16.4, roe: 32.8, divYield: 0.46, marketCapCr: 40650, eps: 27.35, debtEquity: 0.14, isin: 'INE04I401011', tags: ['HIGH_GROWTH'], color: '#6366F1' },
+];
+
+const MUTUAL_FUNDS = [
+  { symbol: 'MF-PPFC', name: 'Vridhi Meridian Flexi Cap Direct Growth', subCategory: 'Flexi Cap', amc: 'Meridian Mutual Fund', nav: 86.42, prevClose: 85.94, ret1y: 26.8, ret3y: 21.4, ret5y: 23.1, expenseRatio: 0.62, aumCr: 74200, minSip: 500, minLumpsum: 1000, rating: 5, risk: 'Very High', exitLoad: '1% within 2 yrs', tags: ['HIGH_RETURN', 'SIP_500'], color: '#00B386' },
+  { symbol: 'MF-NIFTY50', name: 'Vridhi Nifty 50 Index Direct Growth', subCategory: 'Index Fund', amc: 'Vridhi Asset Management', nav: 224.18, prevClose: 223.02, ret1y: 19.2, ret3y: 14.8, ret5y: 16.2, expenseRatio: 0.16, aumCr: 48600, minSip: 100, minLumpsum: 500, rating: 5, risk: 'Very High', exitLoad: 'Nil', tags: ['SIP_100', 'INDEX'], color: '#0EA5E9' },
+  { symbol: 'MF-QUANT-SC', name: 'Apex Small Cap Direct Plan Growth', subCategory: 'Small Cap', amc: 'Apex Mutual Fund', nav: 268.75, prevClose: 266.12, ret1y: 34.6, ret3y: 27.9, ret5y: 36.4, expenseRatio: 0.64, aumCr: 24900, minSip: 1000, minLumpsum: 5000, rating: 5, risk: 'Very High', exitLoad: '1% within 1 yr', tags: ['HIGH_RETURN'], color: '#8B5CF6' },
+  { symbol: 'MF-MIDCAP', name: 'Solstice Midcap Opportunities Direct', subCategory: 'Mid Cap', amc: 'Solstice Mutual Fund', nav: 184.56, prevClose: 183.1, ret1y: 31.2, ret3y: 24.5, ret5y: 25.8, expenseRatio: 0.58, aumCr: 39400, minSip: 500, minLumpsum: 1000, rating: 5, risk: 'Very High', exitLoad: '1% within 1 yr', tags: ['HIGH_RETURN', 'SIP_500'], color: '#F59E0B' },
+  { symbol: 'MF-ELSS', name: 'Crest ELSS Tax Saver Direct Growth', subCategory: 'ELSS Tax Saver', amc: 'Crest Mutual Fund', nav: 142.34, prevClose: 141.68, ret1y: 24.4, ret3y: 19.6, ret5y: 21.8, expenseRatio: 0.54, aumCr: 18200, minSip: 500, minLumpsum: 500, rating: 4, risk: 'Very High', exitLoad: '3 yr lock-in', tags: ['TAX_SAVER', 'SIP_500'], color: '#10B981' },
+  { symbol: 'MF-BLUECHIP', name: 'Horizon Large Cap Bluechip Direct', subCategory: 'Large Cap', amc: 'Horizon Mutual Fund', nav: 104.92, prevClose: 104.41, ret1y: 21.5, ret3y: 16.4, ret5y: 17.8, expenseRatio: 0.45, aumCr: 42100, minSip: 100, minLumpsum: 500, rating: 4, risk: 'Very High', exitLoad: '1% within 1 yr', tags: ['SIP_100'], color: '#2563EB' },
+  { symbol: 'MF-NEXT50', name: 'Vridhi Nifty Next 50 Index Direct', subCategory: 'Index Fund', amc: 'Vridhi Asset Management', nav: 64.28, prevClose: 63.75, ret1y: 29.1, ret3y: 18.7, ret5y: 19.4, expenseRatio: 0.2, aumCr: 12800, minSip: 100, minLumpsum: 500, rating: 4, risk: 'Very High', exitLoad: 'Nil', tags: ['SIP_100', 'INDEX'], color: '#06B6D4' },
+  { symbol: 'MF-NASDAQ', name: 'Global Tech Nasdaq 100 FoF Direct', subCategory: 'International', amc: 'Vridhi Asset Management', nav: 34.86, prevClose: 34.48, ret1y: 33.8, ret3y: 22.1, ret5y: 24.0, expenseRatio: 0.29, aumCr: 9100, minSip: 500, minLumpsum: 1000, rating: 5, risk: 'Very High', exitLoad: '1% within 30 days', tags: ['HIGH_RETURN'], color: '#4F46E5' },
+  { symbol: 'MF-LIQUID', name: 'SafeHarbor Liquid Direct Growth', subCategory: 'Liquid Debt', amc: 'SafeHarbor MF', nav: 3824.15, prevClose: 3823.42, ret1y: 7.2, ret3y: 6.4, ret5y: 5.7, expenseRatio: 0.14, aumCr: 61500, minSip: 500, minLumpsum: 500, rating: 4, risk: 'Low to Moderate', exitLoad: 'Graded 7 days', tags: ['DEBT'], color: '#14B8A6' },
+  { symbol: 'MF-SHORTDEBT', name: 'Anchor Short Duration Debt Direct', subCategory: 'Debt', amc: 'Anchor Mutual Fund', nav: 52.84, prevClose: 52.82, ret1y: 7.8, ret3y: 6.9, ret5y: 7.1, expenseRatio: 0.28, aumCr: 16800, minSip: 1000, minLumpsum: 5000, rating: 4, risk: 'Moderate', exitLoad: 'Nil', tags: ['DEBT'], color: '#64748B' },
+  { symbol: 'MF-HYBRID', name: 'BalancePro Aggressive Hybrid Direct', subCategory: 'Hybrid', amc: 'BalancePro MF', nav: 118.42, prevClose: 117.95, ret1y: 19.8, ret3y: 15.2, ret5y: 16.5, expenseRatio: 0.56, aumCr: 22400, minSip: 500, minLumpsum: 1000, rating: 4, risk: 'High', exitLoad: '1% within 1 yr', tags: ['SIP_500'], color: '#D97706' },
+  { symbol: 'MF-TECH', name: 'Pulse Digital India Tech Direct', subCategory: 'Sectoral', amc: 'Pulse Mutual Fund', nav: 212.64, prevClose: 209.85, ret1y: 28.4, ret3y: 17.6, ret5y: 26.9, expenseRatio: 0.72, aumCr: 11200, minSip: 500, minLumpsum: 5000, rating: 4, risk: 'Very High', exitLoad: '1% within 1 yr', tags: ['HIGH_RETURN'], color: '#7C3AED' },
+  { symbol: 'MF-BAF', name: 'EquiShift Balanced Advantage Direct', subCategory: 'Hybrid', amc: 'EquiShift MF', nav: 48.12, prevClose: 47.96, ret1y: 16.4, ret3y: 13.8, ret5y: 14.2, expenseRatio: 0.49, aumCr: 31800, minSip: 100, minLumpsum: 500, rating: 4, risk: 'High', exitLoad: '1% within 1 yr', tags: ['SIP_100'], color: '#0891B2' },
+  { symbol: 'MF-GOLD', name: 'Aurum Gold Savings FoF Direct', subCategory: 'Commodity', amc: 'Aurum Mutual Fund', nav: 29.45, prevClose: 29.21, ret1y: 24.6, ret3y: 17.8, ret5y: 14.6, expenseRatio: 0.12, aumCr: 6400, minSip: 100, minLumpsum: 500, rating: 4, risk: 'High', exitLoad: 'Nil', tags: ['SIP_100'], color: '#EAB308' },
+];
+
+const ETFS = [
+  { symbol: 'NIFTYBEES', name: 'India Nifty 50 ETF', subCategory: 'Index ETF', price: 271.45, prevClose: 270.02, expenseRatio: 0.04, trackingError: 0.03, aumCr: 39800, ret1y: 19.6, isin: 'INF204KB14I2', color: '#00B386' },
+  { symbol: 'BANKBEES', name: 'India Bank Nifty ETF', subCategory: 'Sector ETF', price: 534.2, prevClose: 531.6, expenseRatio: 0.19, trackingError: 0.06, aumCr: 12400, ret1y: 16.8, isin: 'INF204KB15I9', color: '#2563EB' },
+  { symbol: 'JUNIORBEES', name: 'Nifty Next 50 ETF', subCategory: 'Index ETF', price: 724.6, prevClose: 719.2, expenseRatio: 0.15, trackingError: 0.08, aumCr: 5800, ret1y: 29.4, isin: 'INF732E01045', color: '#0EA5E9' },
+  { symbol: 'GOLDBEES', name: 'India Gold 995 ETF', subCategory: 'Gold ETF', price: 64.92, prevClose: 64.38, expenseRatio: 0.42, trackingError: 0.11, aumCr: 14200, ret1y: 24.9, isin: 'INF204KB17I5', color: '#EAB308' },
+  { symbol: 'SILVERBEES', name: 'India Silver ETF', subCategory: 'Silver ETF', price: 91.85, prevClose: 90.92, expenseRatio: 0.51, trackingError: 0.19, aumCr: 4300, ret1y: 27.1, isin: 'INF204KC1402', color: '#64748B' },
+  { symbol: 'LIQUIDBEES', name: 'Overnight Liquid Cash ETF', subCategory: 'Liquid ETF', price: 1000.02, prevClose: 1000.0, expenseRatio: 0.12, trackingError: 0.02, aumCr: 16900, ret1y: 6.8, isin: 'INF732E01037', color: '#14B8A6' },
+  { symbol: 'ITBEES', name: 'Nifty IT Sector ETF', subCategory: 'Sector ETF', price: 44.32, prevClose: 43.78, expenseRatio: 0.22, trackingError: 0.09, aumCr: 3400, ret1y: 24.2, isin: 'INF204KB15V2', color: '#6366F1' },
+  { symbol: 'PSUBNKBEES', name: 'Nifty PSU Bank ETF', subCategory: 'Sector ETF', price: 76.18, prevClose: 75.44, expenseRatio: 0.49, trackingError: 0.14, aumCr: 2800, ret1y: 22.8, isin: 'INF204KB16I7', color: '#0369A1' },
+  { symbol: 'LTGILTBEES', name: 'Long Duration Gilt 8-13Y ETF', subCategory: 'Gilt ETF', price: 27.64, prevClose: 27.58, expenseRatio: 0.16, trackingError: 0.05, aumCr: 1950, ret1y: 9.4, isin: 'INF204KB1882', color: '#0F766E' },
+  { symbol: 'MON100', name: 'Global Nasdaq 100 ETF', subCategory: 'Global ETF', price: 168.45, prevClose: 166.9, expenseRatio: 0.58, trackingError: 0.22, aumCr: 8400, ret1y: 34.2, isin: 'INF247L01AP3', color: '#7C3AED' },
+];
+
+const BONDS = [
+  { symbol: 'GSEC718-33', name: '7.18% GOI Government Bond 2033', subCategory: 'G-Sec', issuer: 'Government of India', price: 102.45, prevClose: 102.38, faceValue: 100, couponPct: 7.18, ytmPct: 6.84, rating: 'Sovereign', maturityDate: '2033-08-14', couponFreq: 'Semi-Annual', minUnits: 1, color: '#0F766E' },
+  { symbol: 'GSEC726-32', name: '7.26% GOI Government Bond 2032', subCategory: 'G-Sec', issuer: 'Government of India', price: 103.12, prevClose: 103.05, faceValue: 100, couponPct: 7.26, ytmPct: 6.79, rating: 'Sovereign', maturityDate: '2032-08-22', couponFreq: 'Semi-Annual', minUnits: 1, color: '#0D9488' },
+  { symbol: 'TBILL-91D', name: '91-Day India Treasury Bill', subCategory: 'T-Bill', issuer: 'Reserve Bank of India', price: 98.36, prevClose: 98.34, faceValue: 100, couponPct: 0, ytmPct: 6.68, rating: 'Sovereign', maturityDate: '2027-04-01', couponFreq: 'Zero Coupon', minUnits: 1, color: '#059669' },
+  { symbol: 'TBILL-182D', name: '182-Day India Treasury Bill', subCategory: 'T-Bill', issuer: 'Reserve Bank of India', price: 96.74, prevClose: 96.72, faceValue: 100, couponPct: 0, ytmPct: 6.76, rating: 'Sovereign', maturityDate: '2027-07-01', couponFreq: 'Zero Coupon', minUnits: 1, color: '#047857' },
+  { symbol: 'TBILL-364D', name: '364-Day India Treasury Bill', subCategory: 'T-Bill', issuer: 'Reserve Bank of India', price: 93.62, prevClose: 93.6, faceValue: 100, couponPct: 0, ytmPct: 6.82, rating: 'Sovereign', maturityDate: '2027-12-30', couponFreq: 'Zero Coupon', minUnits: 1, color: '#065F46' },
+  { symbol: 'REC785-29', name: '7.85% REC Limited Bond 2029', subCategory: 'Corporate Bond', issuer: 'REC Ltd (PSU)', price: 1011.4, prevClose: 1010.8, faceValue: 1000, couponPct: 7.85, ytmPct: 7.42, rating: 'AAA', maturityDate: '2029-06-30', couponFreq: 'Annual', minUnits: 1, color: '#2563EB' },
+  { symbol: 'PFC810-31', name: '8.10% Power Finance Corp 2031', subCategory: 'Corporate Bond', issuer: 'PFC Ltd (PSU)', price: 1024.8, prevClose: 1024.2, faceValue: 1000, couponPct: 8.1, ytmPct: 7.56, rating: 'AAA', maturityDate: '2031-11-15', couponFreq: 'Annual', minUnits: 1, color: '#1D4ED8' },
+  { symbol: 'MHSDL745', name: '7.45% Maharashtra SDL 2034', subCategory: 'SDL', issuer: 'Govt of Maharashtra', price: 100.85, prevClose: 100.78, faceValue: 100, couponPct: 7.45, ytmPct: 7.31, rating: 'Sovereign', maturityDate: '2034-03-28', couponFreq: 'Semi-Annual', minUnits: 1, color: '#4F46E5' },
+];
+
+const METALS_AND_SGBS = [
+  { symbol: 'GOLD24K', name: '24K Digital Gold (99.9% Pure)', category: 'GOLD', subCategory: 'Digital Gold', unitLabel: 'gram', price: 7842.5, prevClose: 7796.0, sellSpreadPct: 0.025, gstPct: 3, vaultPartner: 'MMTC-Vault Sandbox', color: '#EAB308' },
+  { symbol: 'SILVER999', name: 'Digital Silver (999 Fine)', category: 'SILVER', subCategory: 'Digital Silver', unitLabel: 'gram', price: 96.4, prevClose: 95.15, sellSpreadPct: 0.028, gstPct: 3, vaultPartner: 'SafeVault Sandbox', color: '#94A3B8' },
+  { symbol: 'SGB2029S1', name: 'Sovereign Gold Bond 2029-S1', category: 'SGB', subCategory: 'Sovereign Gold Bond', unitLabel: 'gram', price: 7925.0, prevClose: 7882.0, couponPct: 2.5, ytmPct: 2.5, maturityDate: '2029-09-12', issuer: 'Reserve Bank of India', rating: 'Sovereign', color: '#CA8A04' },
+  { symbol: 'SGB2031S2', name: 'Sovereign Gold Bond 2031-S2', category: 'SGB', subCategory: 'Sovereign Gold Bond', unitLabel: 'gram', price: 7988.0, prevClose: 7940.0, couponPct: 2.5, ytmPct: 2.5, maturityDate: '2031-12-22', issuer: 'Reserve Bank of India', rating: 'Sovereign', color: '#A16207' },
+];
+
+const IPOS = [
+  { symbol: 'IPO-SOLARV', name: 'SolarVolt Renewables Ltd', sector: 'Clean Energy', ipoStatus: 'OPEN', priceBandLow: 382, priceBandHigh: 402, lotSize: 37, issueSizeCr: 2850, gmp: 94, subscriptionX: 18.4, openDate: '2026-12-30', closeDate: '2027-01-02', listingDate: '2027-01-07', color: '#059669', about: 'Utility-scale solar EPC and battery energy storage operator across 11 Indian states.' },
+  { symbol: 'IPO-FINPAY', name: 'Kinetix Payments & Lending', sector: 'Fintech', ipoStatus: 'OPEN', priceBandLow: 615, priceBandHigh: 648, lotSize: 23, issueSizeCr: 4120, gmp: 142, subscriptionX: 34.7, openDate: '2026-12-29', closeDate: '2027-01-01', listingDate: '2027-01-06', color: '#4F46E5', about: 'Merchant UPI infrastructure, embedded credit, and SME treasury platform.' },
+  { symbol: 'IPO-MEDIVA', name: 'Mediva Diagnostics Chain', sector: 'Healthcare', ipoStatus: 'UPCOMING', priceBandLow: 490, priceBandHigh: 515, lotSize: 29, issueSizeCr: 1640, gmp: 58, subscriptionX: 0, openDate: '2027-01-06', closeDate: '2027-01-08', listingDate: '2027-01-13', color: '#0EA5E9', about: 'Pan-India AI-assisted radiology and preventive pathology diagnostic network.' },
+  { symbol: 'IPO-AEROX', name: 'AeroX Precision Systems', sector: 'Defence & Aero', ipoStatus: 'UPCOMING', priceBandLow: 256, priceBandHigh: 270, lotSize: 55, issueSizeCr: 980, gmp: 76, subscriptionX: 0, openDate: '2027-01-10', closeDate: '2027-01-14', listingDate: '2027-01-19', color: '#0F766E', about: 'Precision avionics, drone propulsion, and satellite subsystem manufacturer.' },
+  { symbol: 'IPO-QUICKC', name: 'QuickCart Logistics Ltd', sector: 'Consumer Tech', ipoStatus: 'LISTED', priceBandLow: 210, priceBandHigh: 222, lotSize: 67, issueSizeCr: 3200, gmp: 48, subscriptionX: 46.2, openDate: '2026-12-10', closeDate: '2026-12-12', listingDate: '2026-12-17', listingPrice: 284.5, color: '#E11D48', about: '15-minute hyperlocal commerce and cold-chain dark store logistics operator.' },
+  { symbol: 'IPO-AGROF', name: 'GreenHarvest AgriTech', sector: 'Agri & Food', ipoStatus: 'LISTED', priceBandLow: 145, priceBandHigh: 152, lotSize: 98, issueSizeCr: 740, gmp: 22, subscriptionX: 11.8, openDate: '2026-12-03', closeDate: '2026-12-05', listingDate: '2026-12-10', listingPrice: 179.2, color: '#16A34A', about: 'Supply-chain digitization and direct farm-to-retail marketplace.' },
+];
+
+const FNO_CONTRACTS = [
+  { symbol: 'NIFTY-JAN-FUT', name: 'NIFTY Jan 2027 Futures', underlying: 'NIFTY50', contractType: 'FUTURE', expiry: '2027-01-28', strike: null, lotSize: 25, price: 24468.5, prevClose: 24334.0, oi: 12450000, iv: 13.8, marginPct: 0.14, color: '#00B386' },
+  { symbol: 'NIFTY-24500-CE', name: 'NIFTY 28 Jan 24500 CE', underlying: 'NIFTY50', contractType: 'CE', expiry: '2027-01-28', strike: 24500, lotSize: 25, price: 186.4, prevClose: 162.8, oi: 8420000, iv: 14.2, marginPct: 1.0, delta: 0.48, color: '#10B981' },
+  { symbol: 'NIFTY-24300-PE', name: 'NIFTY 28 Jan 24300 PE', underlying: 'NIFTY50', contractType: 'PE', expiry: '2027-01-28', strike: 24300, lotSize: 25, price: 154.2, prevClose: 179.6, oi: 7190000, iv: 15.1, marginPct: 1.0, delta: -0.44, color: '#EF4444' },
+  { symbol: 'NIFTY-24700-CE', name: 'NIFTY 28 Jan 24700 CE', underlying: 'NIFTY50', contractType: 'CE', expiry: '2027-01-28', strike: 24700, lotSize: 25, price: 98.75, prevClose: 84.1, oi: 9640000, iv: 13.9, marginPct: 1.0, delta: 0.31, color: '#10B981' },
+  { symbol: 'NIFTY-24000-PE', name: 'NIFTY 28 Jan 24000 PE', underlying: 'NIFTY50', contractType: 'PE', expiry: '2027-01-28', strike: 24000, lotSize: 25, price: 82.6, prevClose: 96.4, oi: 10850000, iv: 15.8, marginPct: 1.0, delta: -0.26, color: '#EF4444' },
+  { symbol: 'BANKNIFTY-JAN-FUT', name: 'BANKNIFTY Jan 2027 Futures', underlying: 'BANKNIFTY', contractType: 'FUTURE', expiry: '2027-01-28', strike: null, lotSize: 15, price: 52348.0, prevClose: 52120.0, oi: 3820000, iv: 16.4, marginPct: 0.15, color: '#6366F1' },
+  { symbol: 'BANKNIFTY-52500-CE', name: 'BANKNIFTY 28 Jan 52500 CE', underlying: 'BANKNIFTY', contractType: 'CE', expiry: '2027-01-28', strike: 52500, lotSize: 15, price: 412.5, prevClose: 368.0, oi: 2940000, iv: 16.9, marginPct: 1.0, delta: 0.45, color: '#10B981' },
+  { symbol: 'RELIANCE-1300-CE', name: 'RELIANCE 28 Jan 1300 CE', underlying: 'RELIANCE', contractType: 'CE', expiry: '2027-01-28', strike: 1300, lotSize: 500, price: 28.4, prevClose: 24.1, oi: 4120000, iv: 22.4, marginPct: 1.0, delta: 0.49, color: '#0EA5E9' },
+];
+
+const FIXED_DEPOSITS = [
+  { symbol: 'FD-UNITY-1Y', name: 'Unity Small Finance Bank 1Y FD', issuer: 'Unity SFB', tenureDays: 365, tenureLabel: '1 Year', interestRatePct: 7.85, seniorBonusPct: 0.5, minAmount: 5000, rating: 'DICGC Insured', prematurePenaltyPct: 1.0, color: '#00B386' },
+  { symbol: 'FD-SURYO-18M', name: 'Suryoday Bank 18M Special FD', issuer: 'Suryoday SFB', tenureDays: 540, tenureLabel: '18 Months', interestRatePct: 8.25, seniorBonusPct: 0.5, minAmount: 5000, rating: 'DICGC Insured', prematurePenaltyPct: 1.0, color: '#2563EB' },
+  { symbol: 'FD-BAJAJ-2Y', name: 'Bajaj Finserv Corporate 2Y FD', issuer: 'Bajaj Finance', tenureDays: 730, tenureLabel: '2 Years', interestRatePct: 8.4, seniorBonusPct: 0.25, minAmount: 15000, rating: 'AAA/STABLE', prematurePenaltyPct: 1.5, color: '#4F46E5' },
+  { symbol: 'FD-SHRIRAM-3Y', name: 'Shriram Housing 3Y Fixed Deposit', issuer: 'Shriram Finance', tenureDays: 1095, tenureLabel: '3 Years', interestRatePct: 8.65, seniorBonusPct: 0.5, minAmount: 10000, rating: 'AA+/STABLE', prematurePenaltyPct: 1.5, color: '#D97706' },
+  { symbol: 'FD-HDFC-5Y', name: 'HDFC Bank Tax-Saver 5Y FD', issuer: 'HDFC Bank', tenureDays: 1825, tenureLabel: '5 Years', interestRatePct: 7.25, seniorBonusPct: 0.5, minAmount: 1000, rating: 'AAA / DICGC', prematurePenaltyPct: 1.0, color: '#0F766E' },
+];
+
+const US_STOCKS = [
+  { symbol: 'AAPL', name: 'Apple Inc.', sector: 'Consumer Tech', usdPrice: 248.3, usdPrevClose: 245.1, pe: 36.2, marketCapB: 3740, divYield: 0.41, color: '#0F172A' },
+  { symbol: 'MSFT', name: 'Microsoft Corporation', sector: 'Cloud & AI', usdPrice: 442.8, usdPrevClose: 438.4, pe: 34.8, marketCapB: 3290, divYield: 0.72, color: '#0EA5E9' },
+  { symbol: 'NVDA', name: 'NVIDIA Corporation', sector: 'Semiconductors', usdPrice: 141.6, usdPrevClose: 136.9, pe: 54.1, marketCapB: 3460, divYield: 0.03, color: '#16A34A' },
+  { symbol: 'GOOGL', name: 'Alphabet Inc.', sector: 'Internet & AI', usdPrice: 196.4, usdPrevClose: 193.2, pe: 24.5, marketCapB: 2410, divYield: 0.4, color: '#2563EB' },
+  { symbol: 'AMZN', name: 'Amazon.com Inc.', sector: 'E-Commerce & Cloud', usdPrice: 224.9, usdPrevClose: 221.5, pe: 42.6, marketCapB: 2360, divYield: 0.0, color: '#F59E0B' },
+  { symbol: 'TSLA', name: 'Tesla Inc.', sector: 'EV & Robotics', usdPrice: 412.2, usdPrevClose: 421.8, pe: 104.0, marketCapB: 1310, divYield: 0.0, color: '#DC2626' },
+];
+
+function buildCatalogInstruments() {
+  const list = [];
+
+  for (const s of STOCKS) {
+    list.push({
+      symbol: s.symbol,
+      name: s.name,
+      shortName: s.symbol,
+      category: 'STOCK',
+      subCategory: s.cap,
+      exchange: 'NSE',
+      sector: s.sector,
+      currency: 'INR',
+      price: s.price,
+      open: s.prevClose,
+      high: Number((Math.max(s.price, s.prevClose) * 1.012).toFixed(2)),
+      low: Number((Math.min(s.price, s.prevClose) * 0.988).toFixed(2)),
+      prevClose: s.prevClose,
+      dayChange: Number((s.price - s.prevClose).toFixed(2)),
+      dayChangePct: Number((((s.price - s.prevClose) / s.prevClose) * 100).toFixed(2)),
+      week52High: Number((s.price * 1.21).toFixed(2)),
+      week52Low: Number((s.price * 0.72).toFixed(2)),
+      volume: Math.floor(1200000 + (s.marketCapCr % 8000000)),
+      lotSize: 1,
+      minQty: 1,
+      fractional: false,
+      volatility: s.cap === 'Mid Cap' ? 0.0045 : 0.0028,
+      isin: s.isin,
+      tags: s.tags,
+      color: s.color,
+      fundamentals: {
+        marketCapCr: s.marketCapCr,
+        pe: s.pe,
+        pb: s.pb,
+        roe: s.roe,
+        divYield: s.divYield,
+        eps: s.eps,
+        debtEquity: s.debtEquity,
+        faceValue: 1,
+        industryPe: Number((s.pe * 0.92).toFixed(1)),
+      },
+      financials: {
+        quarters: ['Q1 FY26', 'Q2 FY26', 'Q3 FY26', 'Q4 FY26', 'Q1 FY27'],
+        revenueCr: [
+          Math.round(s.marketCapCr * 0.031),
+          Math.round(s.marketCapCr * 0.033),
+          Math.round(s.marketCapCr * 0.035),
+          Math.round(s.marketCapCr * 0.038),
+          Math.round(s.marketCapCr * 0.041),
+        ],
+        profitCr: [
+          Math.round(s.marketCapCr * 0.0052),
+          Math.round(s.marketCapCr * 0.0056),
+          Math.round(s.marketCapCr * 0.0061),
+          Math.round(s.marketCapCr * 0.0065),
+          Math.round(s.marketCapCr * 0.0072),
+        ],
+      },
+      about: `${s.name} is a leading Indian ${s.sector.toLowerCase()} company listed on the NSE & BSE (${s.cap}). Trade virtual Delivery (CNC) or Intraday (MIS) shares with realistic Indian charges.`,
+    });
+  }
+
+  for (const mf of MUTUAL_FUNDS) {
+    list.push({
+      symbol: mf.symbol,
+      name: mf.name,
+      shortName: mf.name.split(' ').slice(0, 3).join(' '),
+      category: 'MUTUAL_FUND',
+      subCategory: mf.subCategory,
+      exchange: 'AMFI',
+      sector: mf.subCategory,
+      currency: 'INR',
+      price: mf.nav,
+      open: mf.prevClose,
+      high: mf.nav,
+      low: mf.prevClose,
+      prevClose: mf.prevClose,
+      dayChange: Number((mf.nav - mf.prevClose).toFixed(2)),
+      dayChangePct: Number((((mf.nav - mf.prevClose) / mf.prevClose) * 100).toFixed(2)),
+      week52High: Number((mf.nav * 1.09).toFixed(2)),
+      week52Low: Number((mf.nav * 0.78).toFixed(2)),
+      volume: 0,
+      lotSize: 1,
+      minQty: 0.001,
+      fractional: true,
+      volatility: mf.subCategory.includes('Debt') ? 0.0004 : 0.0016,
+      tags: mf.tags,
+      color: mf.color,
+      fundamentals: {
+        amc: mf.amc,
+        expenseRatio: mf.expenseRatio,
+        aumCr: mf.aumCr,
+        minSip: mf.minSip,
+        minLumpsum: mf.minLumpsum,
+        rating: mf.rating,
+        risk: mf.risk,
+        exitLoad: mf.exitLoad,
+        ret1y: mf.ret1y,
+        ret3y: mf.ret3y,
+        ret5y: mf.ret5y,
+        plan: 'Direct • Growth',
+      },
+      about: `${mf.name} is a ${mf.subCategory} scheme managed by ${mf.amc}. Supports both lumpsum investing and automated recurring SIPs inside the paper-trading engine.`,
+    });
+  }
+
+  for (const e of ETFS) {
+    list.push({
+      symbol: e.symbol,
+      name: e.name,
+      shortName: e.symbol,
+      category: 'ETF',
+      subCategory: e.subCategory,
+      exchange: 'NSE',
+      sector: e.subCategory,
+      currency: 'INR',
+      price: e.price,
+      open: e.prevClose,
+      high: Number((Math.max(e.price, e.prevClose) * 1.008).toFixed(2)),
+      low: Number((Math.min(e.price, e.prevClose) * 0.992).toFixed(2)),
+      prevClose: e.prevClose,
+      dayChange: Number((e.price - e.prevClose).toFixed(2)),
+      dayChangePct: Number((((e.price - e.prevClose) / e.prevClose) * 100).toFixed(2)),
+      week52High: Number((e.price * 1.18).toFixed(2)),
+      week52Low: Number((e.price * 0.8).toFixed(2)),
+      volume: Math.floor(450000 + (e.aumCr % 2500000)),
+      lotSize: 1,
+      minQty: 1,
+      fractional: false,
+      volatility: e.subCategory === 'Liquid ETF' ? 0.0001 : 0.0019,
+      isin: e.isin,
+      tags: ['ETF'],
+      color: e.color,
+      fundamentals: {
+        expenseRatio: e.expenseRatio,
+        trackingError: e.trackingError,
+        aumCr: e.aumCr,
+        ret1y: e.ret1y,
+      },
+      about: `${e.name} tracks the underlying ${e.subCategory} basket with an expense ratio of ${e.expenseRatio}% and real-time NSE exchange liquidity.`,
+    });
+  }
+
+  for (const b of BONDS) {
+    list.push({
+      symbol: b.symbol,
+      name: b.name,
+      shortName: b.symbol,
+      category: 'BOND',
+      subCategory: b.subCategory,
+      exchange: 'NSE-DEBT',
+      sector: 'Fixed Income',
+      currency: 'INR',
+      price: b.price,
+      open: b.prevClose,
+      high: Number((b.price * 1.001).toFixed(2)),
+      low: Number((b.price * 0.999).toFixed(2)),
+      prevClose: b.prevClose,
+      dayChange: Number((b.price - b.prevClose).toFixed(2)),
+      dayChangePct: Number((((b.price - b.prevClose) / b.prevClose) * 100).toFixed(2)),
+      week52High: Number((b.price * 1.03).toFixed(2)),
+      week52Low: Number((b.price * 0.97).toFixed(2)),
+      volume: 120000,
+      lotSize: 1,
+      minQty: b.minUnits,
+      fractional: false,
+      volatility: 0.0003,
+      tags: ['FIXED_INCOME'],
+      color: b.color,
+      fundamentals: {
+        issuer: b.issuer,
+        faceValue: b.faceValue,
+        couponPct: b.couponPct,
+        ytmPct: b.ytmPct,
+        rating: b.rating,
+        maturityDate: b.maturityDate,
+        couponFreq: b.couponFreq,
+      },
+      about: `${b.name} issued by ${b.issuer} rated ${b.rating}. Indicative Yield to Maturity (YTM): ${b.ytmPct}% p.a., maturing on ${b.maturityDate}.`,
+    });
+  }
+
+  for (const m of METALS_AND_SGBS) {
+    list.push({
+      symbol: m.symbol,
+      name: m.name,
+      shortName: m.symbol,
+      category: m.category,
+      subCategory: m.subCategory,
+      exchange: m.category === 'SGB' ? 'NSE' : 'VAULT',
+      sector: 'Precious Metals',
+      currency: 'INR',
+      price: m.price,
+      open: m.prevClose,
+      high: Number((m.price * 1.009).toFixed(2)),
+      low: Number((m.price * 0.992).toFixed(2)),
+      prevClose: m.prevClose,
+      dayChange: Number((m.price - m.prevClose).toFixed(2)),
+      dayChangePct: Number((((m.price - m.prevClose) / m.prevClose) * 100).toFixed(2)),
+      week52High: Number((m.price * 1.15).toFixed(2)),
+      week52Low: Number((m.price * 0.78).toFixed(2)),
+      volume: 95000,
+      lotSize: 1,
+      minQty: m.category === 'SGB' ? 1 : 0.0001,
+      fractional: m.category !== 'SGB',
+      volatility: 0.0014,
+      tags: ['COMMODITY'],
+      color: m.color,
+      fundamentals: {
+        unitLabel: m.unitLabel,
+        sellSpreadPct: m.sellSpreadPct || 0,
+        gstPct: m.gstPct || 0,
+        vaultPartner: m.vaultPartner || m.issuer,
+        couponPct: m.couponPct || 0,
+        maturityDate: m.maturityDate || 'No Maturity',
+        rating: m.rating || '99.9% Purity',
+      },
+      about: `${m.name} priced per ${m.unitLabel}. ${m.category === 'SGB' ? 'RBI Sovereign Gold Bond paying 2.5% annual interest on face value.' : 'Buy or sell in rupees or grams with simulated 3% GST and vault storage.'}`,
+    });
+  }
+
+  for (const ipo of IPOS) {
+    const refPrice = ipo.listingPrice || ipo.priceBandHigh;
+    list.push({
+      symbol: ipo.symbol,
+      name: ipo.name,
+      shortName: ipo.name.split(' ')[0],
+      category: 'IPO',
+      subCategory: ipo.ipoStatus,
+      exchange: 'NSE/BSE',
+      sector: ipo.sector,
+      currency: 'INR',
+      price: refPrice,
+      open: ipo.priceBandHigh,
+      high: refPrice,
+      low: ipo.priceBandLow,
+      prevClose: ipo.priceBandHigh,
+      dayChange: Number((refPrice - ipo.priceBandHigh).toFixed(2)),
+      dayChangePct: Number((((refPrice - ipo.priceBandHigh) / ipo.priceBandHigh) * 100).toFixed(2)),
+      week52High: refPrice,
+      week52Low: ipo.priceBandLow,
+      volume: 0,
+      lotSize: ipo.lotSize,
+      minQty: ipo.lotSize,
+      fractional: false,
+      volatility: ipo.ipoStatus === 'LISTED' ? 0.003 : 0,
+      tags: ['IPO', ipo.ipoStatus],
+      color: ipo.color,
+      fundamentals: {
+        ipoStatus: ipo.ipoStatus,
+        priceBandLow: ipo.priceBandLow,
+        priceBandHigh: ipo.priceBandHigh,
+        lotSize: ipo.lotSize,
+        minInvestment: ipo.priceBandHigh * ipo.lotSize,
+        issueSizeCr: ipo.issueSizeCr,
+        gmp: ipo.gmp,
+        gmpPct: Number(((ipo.gmp / ipo.priceBandHigh) * 100).toFixed(1)),
+        subscriptionX: ipo.subscriptionX,
+        openDate: ipo.openDate,
+        closeDate: ipo.closeDate,
+        listingDate: ipo.listingDate,
+        listingPrice: ipo.listingPrice || null,
+      },
+      about: ipo.about,
+    });
+  }
+
+  for (const f of FNO_CONTRACTS) {
+    list.push({
+      symbol: f.symbol,
+      name: f.name,
+      shortName: f.symbol,
+      category: 'FNO',
+      subCategory: f.contractType === 'FUTURE' ? 'Futures' : `Options (${f.contractType})`,
+      exchange: 'NFO',
+      sector: f.underlying,
+      currency: 'INR',
+      price: f.price,
+      open: f.prevClose,
+      high: Number((Math.max(f.price, f.prevClose) * 1.06).toFixed(2)),
+      low: Number((Math.min(f.price, f.prevClose) * 0.94).toFixed(2)),
+      prevClose: f.prevClose,
+      dayChange: Number((f.price - f.prevClose).toFixed(2)),
+      dayChangePct: Number((((f.price - f.prevClose) / f.prevClose) * 100).toFixed(2)),
+      week52High: Number((f.price * 1.8).toFixed(2)),
+      week52Low: Number((f.price * 0.2).toFixed(2)),
+      volume: Math.floor(f.oi * 0.18),
+      lotSize: f.lotSize,
+      minQty: f.lotSize,
+      fractional: false,
+      volatility: f.contractType === 'FUTURE' ? 0.0025 : 0.014,
+      tags: ['FNO', f.underlying],
+      color: f.color,
+      fundamentals: {
+        underlying: f.underlying,
+        contractType: f.contractType,
+        expiry: f.expiry,
+        strike: f.strike,
+        lotSize: f.lotSize,
+        oi: f.oi,
+        iv: f.iv,
+        marginPct: f.marginPct,
+        delta: f.delta || (f.contractType === 'FUTURE' ? 1 : 0.5),
+      },
+      about: `Paper ${f.contractType === 'FUTURE' ? 'Futures' : 'Options'} contract on ${f.underlying}, expiring ${f.expiry}. Lot size: ${f.lotSize}. Virtual margin blocking enabled.`,
+    });
+  }
+
+  for (const fd of FIXED_DEPOSITS) {
+    list.push({
+      symbol: fd.symbol,
+      name: fd.name,
+      shortName: fd.issuer,
+      category: 'FD',
+      subCategory: fd.tenureLabel,
+      exchange: 'FIXED-DEP',
+      sector: 'Banking & Finance',
+      currency: 'INR',
+      price: fd.minAmount,
+      open: fd.minAmount,
+      high: fd.minAmount,
+      low: fd.minAmount,
+      prevClose: fd.minAmount,
+      dayChange: 0,
+      dayChangePct: 0,
+      week52High: fd.minAmount,
+      week52Low: fd.minAmount,
+      volume: 0,
+      lotSize: 1,
+      minQty: 1,
+      fractional: false,
+      volatility: 0,
+      tags: ['FD'],
+      color: fd.color,
+      fundamentals: {
+        issuer: fd.issuer,
+        tenureDays: fd.tenureDays,
+        tenureLabel: fd.tenureLabel,
+        interestRatePct: fd.interestRatePct,
+        seniorBonusPct: fd.seniorBonusPct,
+        minAmount: fd.minAmount,
+        rating: fd.rating,
+        prematurePenaltyPct: fd.prematurePenaltyPct,
+      },
+      about: `Virtual Fixed Deposit with ${fd.issuer} offering ${fd.interestRatePct}% p.a. compounded quarterly for ${fd.tenureLabel}. ${fd.rating}.`,
+    });
+  }
+
+  for (const u of US_STOCKS) {
+    const priceInr = Number((u.usdPrice * USD_INR_RATE).toFixed(2));
+    const prevInr = Number((u.usdPrevClose * USD_INR_RATE).toFixed(2));
+    list.push({
+      symbol: u.symbol,
+      name: u.name,
+      shortName: u.symbol,
+      category: 'US_STOCK',
+      subCategory: 'NASDAQ / US',
+      exchange: 'NASDAQ',
+      sector: u.sector,
+      currency: 'INR',
+      price: priceInr,
+      open: prevInr,
+      high: Number((Math.max(priceInr, prevInr) * 1.015).toFixed(2)),
+      low: Number((Math.min(priceInr, prevInr) * 0.985).toFixed(2)),
+      prevClose: prevInr,
+      dayChange: Number((priceInr - prevInr).toFixed(2)),
+      dayChangePct: Number((((priceInr - prevInr) / prevInr) * 100).toFixed(2)),
+      week52High: Number((priceInr * 1.28).toFixed(2)),
+      week52Low: Number((priceInr * 0.66).toFixed(2)),
+      volume: 24500000,
+      lotSize: 1,
+      minQty: 0.01,
+      fractional: true,
+      volatility: 0.0036,
+      tags: ['US_STOCK'],
+      color: u.color,
+      fundamentals: {
+        usdPrice: u.usdPrice,
+        fxRate: USD_INR_RATE,
+        pe: u.pe,
+        marketCapB: u.marketCapB,
+        divYield: u.divYield,
+      },
+      about: `${u.name} (${u.symbol}) traded virtually in INR using simulated FX rate ₹${USD_INR_RATE}/USD. Supports fractional share investing.`,
+    });
+  }
+
+  return list;
+}
+
+module.exports = {
+  INDICES,
+  buildCatalogInstruments,
+};

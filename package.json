@@ -1,0 +1,27 @@
+{
+  "name": "vridhi-paper-trading",
+  "version": "1.0.0",
+  "description": "Vridhi — Full-stack Indian investment paper-trading platform with live market simulator, portfolio analytics, and AI Agent REST APIs.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "demo:agent": "node examples/agent_demo.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "paper-trading",
+    "investing",
+    "india",
+    "stocks",
+    "mutual-funds",
+    "etf",
+    "bonds",
+    "ipo",
+    "ai-agent",
+    "rest-api"
+  ],
+  "license": "MIT"
+}

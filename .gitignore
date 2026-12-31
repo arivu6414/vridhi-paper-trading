@@ -1,0 +1,19 @@
+# Runtime database & backups
+data/
+*.wal.log
+*.tmp
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Environment secrets
+.env
+.env.local
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
